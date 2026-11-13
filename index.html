@@ -34,9 +34,12 @@
        4. SAÍDA     -> LINK_SAIDA (back redirect), quando existir a promo.html
      ============================================================ -->
 <script>
-  // 1. CHECKOUT (Wiapy). Plano único de R$ 17,90: 100 projetos + 4 bônus + PDF + app.
-  //    Troque SÓ esta linha. Todos os botões de compra da página leem daqui.
-  window.CHECKOUT = 'https://pay.wiapy.com/0y51jtcpQcxt';
+  // 1. CHECKOUT (Wiapy). Dois planos (13/11):
+  //    CHECKOUT        = Plano Completo R$ 27,90: 100 projetos + 5 bônus (checkout 6aded3e9…, que libera tudo no app).
+  //    CHECKOUT_BASICO = Plano Básico R$ 17,90: só os 100 projetos (checkout próprio, libera só a apostila).
+  //    Botões .ir-checkout leem CHECKOUT; botões .ir-checkout-basico leem CHECKOUT_BASICO.
+  window.CHECKOUT = 'https://pay.wiapy.com/CmhRU89EEFx';
+  window.CHECKOUT_BASICO = 'https://pay.wiapy.com/ZxfIFs8C9drW';
 
   // 4. BACK REDIRECT: página para onde vai quem tenta sair. Vazio = desligado.
   //    Caminho relativo: funciona no localhost e publicado. Oferta de saída R$ 9,90.
@@ -86,16 +89,19 @@
   document.addEventListener('DOMContentLoaded', function () {
     // Botões de compra: recebem o link do CHECKOUT. Enquanto for placeholder,
     // avisam em vez de levar para uma página quebrada.
-    document.querySelectorAll('.ir-checkout').forEach(function (a) {
-      a.setAttribute('href', window.CHECKOUT);
-      a.addEventListener('click', function (e) {
-        if (window.CHECKOUT.indexOf('TROCAR') !== -1) {
-          e.preventDefault();
-          alert('Link de checkout ainda não configurado (constante CHECKOUT no topo do index.html).');
-          return;
-        }
-        window.__indoParaCheckout = true;
-        if (window.fbq) fbq('track', 'InitiateCheckout');
+    [['.ir-checkout', 'CHECKOUT'], ['.ir-checkout-basico', 'CHECKOUT_BASICO']].forEach(function (par) {
+      document.querySelectorAll(par[0]).forEach(function (a) {
+        var link = window[par[1]] || 'TROCAR';
+        a.setAttribute('href', link);
+        a.addEventListener('click', function (e) {
+          if (link.indexOf('TROCAR') !== -1) {
+            e.preventDefault();
+            alert('Link de checkout ainda não configurado (constante ' + par[1] + ' no topo do index.html).');
+            return;
+          }
+          window.__indoParaCheckout = true;
+          if (window.fbq) fbq('track', 'InitiateCheckout');
+        });
       });
     });
     // ESTE SELETOR ANDA JUNTO COM O GATEWAY. Ao trocar de gateway, trocar o domínio
@@ -296,7 +302,10 @@
   .txt-bonus .num-b .ico{width:16px;height:16px}
   .txt-bonus b{display:block;font-family:var(--serif);font-size:20px;font-weight:600;color:#fff;margin-bottom:8px;line-height:1.3}
   .txt-bonus span{font-size:14.5px;color:var(--verde-texto);line-height:1.58;display:block}
-  @media(max-width:720px){.bonus-lista{grid-template-columns:1fr}}
+  .card-bonus.impar{grid-column:1/-1;justify-self:center;width:calc(50% - 9px)}
+  .num-b .novo-b{background:var(--dourado);color:var(--verde-esc);border-radius:100px;padding:2px 8px;font-size:10.5px;letter-spacing:1px;margin-left:4px}
+  .aviso-plano{margin:16px auto 0;font-size:14.5px;color:var(--dourado-claro);font-weight:700}
+  @media(max-width:720px){.bonus-lista{grid-template-columns:1fr}.card-bonus.impar{width:100%}}
 
   /* ---------- DEPOIMENTOS (carrossel em leque, igual ao da miçanga) ---------- */
   .deps{background:var(--creme)}
@@ -347,6 +356,20 @@
   .lista-bonus{display:grid;gap:9px;margin-bottom:22px;list-style:none}
   .lista-bonus li{display:flex;gap:9px;font-size:14.5px;line-height:1.45;align-items:flex-start}
   .lista-bonus .ico{width:18px;height:18px;color:var(--dourado-esc);margin-top:1px}
+  /* dois planos (13/11): Completo em destaque; no celular ele vem primeiro, no computador fica à direita */
+  .planos{display:grid;grid-template-columns:1fr 1fr;gap:26px;max-width:1010px;margin:44px auto 0;align-items:start}
+  .planos .plano{margin:0;max-width:none}
+  .plano.basico{order:-1;border:1px solid var(--borda);box-shadow:0 12px 32px rgba(31,58,44,.08);margin-top:22px}
+  .plano.basico .plano-preco{font-size:clamp(44px,6.4vw,52px);color:var(--tinta)}
+  .lista-nao{display:grid;gap:8px;margin-bottom:22px;list-style:none}
+  .lista-nao li{display:flex;gap:9px;font-size:14.5px;line-height:1.45;color:var(--cinza);align-items:flex-start}
+  .lista-nao .x{width:18px;height:18px;border-radius:50%;background:#efe9dc;color:#9b8f78;flex:none;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;margin-top:1px}
+  .btn.sec{background:#fff;color:var(--verde);border:2px solid var(--verde);box-shadow:none}
+  .btn.sec::after{display:none}
+  .btn.sec:hover{background:var(--creme);box-shadow:none}
+  .lista-bonus .novo{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:1px;background:var(--verde);color:var(--dourado-claro);border-radius:100px;padding:2px 8px;margin-left:6px;vertical-align:1px}
+  .economia{font-size:13.5px;color:var(--dourado-esc);font-weight:700;text-align:center;margin:-14px 0 20px}
+  @media(max-width:860px){.planos{grid-template-columns:1fr;max-width:520px}.plano.basico{order:0;margin-top:8px}}
 
   /* ---------- GARANTIA ---------- */
   .garantia{background:var(--creme)}
@@ -415,7 +438,7 @@
 <!-- ============ BARRA (texto novo: ver TEXTOS-NOVOS.md) ============ -->
 <div class="barra">
   <div class="l1">Oferta de lançamento</div>
-  <div class="l2">100 projetos + 4 bônus por R$ 17,90</div>
+  <div class="l2">100 projetos a partir de R$ 17,90</div>
 </div>
 
 <!-- ============ HERO ============ -->
@@ -584,9 +607,9 @@
 <!-- ============ BÔNUS ============ -->
 <section class="bonus">
   <div class="wrap centro">
-    <span class="tag clara">Bônus inclusos</span>
+    <span class="tag clara">Bônus do Plano Completo</span>
     <div class="orn"><i></i><b></b><i></i></div>
-    <h2>Você também recebe 4 bônus para ir além da montagem!</h2>
+    <h2>No Plano Completo você recebe 5 bônus para ir além da montagem!</h2>
 
     <!-- capas: ebook do Heitor como livro 3D sobre cena gerada no ChatGPT (_geracao/bonus-fundos/: f1..f4 = fundos, compor.html = montagem; versões anteriores em assets/bonus/antigas/).  (28/10: b2 trocado de Fundamentos e Consagração, que virou order bump, para Guia Completo dos Orixás e Entidades)
          Conteúdo dos 4 bônus: entregaveis/60-guias-de-contas/bonus/. -->
@@ -607,7 +630,13 @@
         <div class="capa-bonus"><img src="assets/bonus/b4.webp?v=4" srcset="assets/bonus/b4-400.webp?v=4 400w, assets/bonus/b4.webp?v=4 680w" sizes="(max-width:720px) 92vw, 530px" width="680" height="383" loading="lazy" alt="Capa do Bônus 04, Guia de Erros, Ajustes e Reparos"></div>
         <div class="txt-bonus"><span class="num-b"><svg class="ico"><use href="#i-presente"/></svg>BÔNUS 04</span><b>Guia de Erros, Ajustes e Reparos</b><span>Descubra como corrigir problemas de montagem, ajustar medidas, reforçar fechamentos e conservar suas guias por mais tempo.</span></div>
       </div>
+      <!-- b5 (13/11): conteúdo = Downloads/pulseiras-dos-orixas-50-modelos.pdf (119 págs); capa = livro 3D em _geracao/bonus-fundos (e5 + f5) -->
+      <div class="card-bonus impar">
+        <div class="capa-bonus"><img src="assets/bonus/b5.webp?v=1" srcset="assets/bonus/b5-400.webp?v=1 400w, assets/bonus/b5.webp?v=1 680w" sizes="(max-width:720px) 92vw, 530px" width="680" height="383" loading="lazy" alt="Capa do Bônus 05, Pulseiras dos Orixás em Miçanga"></div>
+        <div class="txt-bonus"><span class="num-b"><svg class="ico"><use href="#i-presente"/></svg>BÔNUS 05 <span class="novo-b">NOVO</span></span><b>Pulseiras dos Orixás em Miçanga: 50 modelos</b><span>Monte pulseiras de 16 orixás e 8 entidades, com a sequência certa das contas, a lista de material e o passo a passo em foto, do elástico ao nó escondido. Tem modelos no tear e em peyote.</span></div>
+      </div>
     </div>
+    <p class="aviso-plano">Os 5 bônus vêm só no Plano Completo.</p>
   </div>
 </section>
 
@@ -645,34 +674,56 @@
   <div class="wrap centro">
     <span class="tag">A oferta</span>
     <div class="orn"><i></i><b></b><i></i></div>
-    <h2>Tudo em um só acesso, <span class="ouro">para sempre</span></h2>
+    <h2>Escolha o seu plano e acesse <span class="ouro">para sempre</span></h2>
     <p class="sub" style="margin-top:12px">Pagamento único. Sem mensalidade.</p>
 
-    <div class="plano">
-      <span class="fita">Oferta de lançamento</span>
-      <div class="plano-nome">Coleção Completa · 100 Guias de Contas</div>
-      <div class="plano-preco"><small>R$</small>17,90</div>
-      <p class="plano-obs">pagamento único · acesso imediato</p>
-      <ul class="inclui">
-        <li><span class="ckm">✓</span><span>100 projetos ilustrados: 48 de orixás, 39 de linhas e entidades e 13 de técnicas</span></li>
-        <li><span class="ckm">✓</span><span>200 páginas com materiais, quantidades, esquema das contas e as 8 etapas da montagem</span></li>
-        <li><span class="ckm">✓</span><span>Acesso pelo aplicativo e em PDF para imprimir</span></li>
-        <li><span class="ckm">✓</span><span>Acesso vitalício</span></li>
-      </ul>
-      <hr class="divisor">
-      <div class="titulo-bonus">+ 4 bônus inclusos</div>
-      <ul class="lista-bonus">
-        <li><svg class="ico"><use href="#i-presente"/></svg><span><b>BÔNUS 01:</b> Guia Completo de Materiais e Componentes</span></li>
-        <li><svg class="ico"><use href="#i-presente"/></svg><span><b>BÔNUS 02:</b> Guia Completo dos Orixás e Entidades</span></li>
-        <li><svg class="ico"><use href="#i-presente"/></svg><span><b>BÔNUS 03:</b> Como Precificar e Vender Suas Guias</span></li>
-        <li><svg class="ico"><use href="#i-presente"/></svg><span><b>BÔNUS 04:</b> Guia de Erros, Ajustes e Reparos</span></li>
-      </ul>
-      <!-- link vem da constante CHECKOUT no <head> -->
-      <a href="#checkout" class="btn full ir-checkout">QUERO ACESSAR TUDO!</a>
-      <div class="selos">
-        <span><svg class="ico"><use href="#i-cadeado"/></svg>Compra segura</span>
-        <span><svg class="ico"><use href="#i-escudo"/></svg>7 dias de garantia</span>
-        <span><svg class="ico"><use href="#i-raio"/></svg>Acesso imediato</span>
+    <div class="planos">
+      <!-- PLANO COMPLETO R$ 27,90 (link = constante CHECKOUT) -->
+      <div class="plano completo">
+        <span class="fita">Mais escolhido</span>
+        <div class="plano-nome">Plano Completo</div>
+        <div class="plano-preco"><small>R$</small>27,90</div>
+        <p class="plano-obs">pagamento único · acesso imediato</p>
+        <ul class="inclui">
+          <li><span class="ckm">✓</span><span>100 projetos ilustrados: 48 de orixás, 39 de linhas e entidades e 13 de técnicas</span></li>
+          <li><span class="ckm">✓</span><span>200 páginas com materiais, quantidades, esquema das contas e as 8 etapas da montagem</span></li>
+          <li><span class="ckm">✓</span><span>Acesso pelo aplicativo e em PDF para imprimir</span></li>
+          <li><span class="ckm">✓</span><span>Acesso vitalício</span></li>
+        </ul>
+        <hr class="divisor">
+        <div class="titulo-bonus">+ 5 bônus exclusivos</div>
+        <ul class="lista-bonus">
+          <li><svg class="ico"><use href="#i-presente"/></svg><span><b>BÔNUS 01:</b> Guia Completo de Materiais e Componentes</span></li>
+          <li><svg class="ico"><use href="#i-presente"/></svg><span><b>BÔNUS 02:</b> Guia Completo dos Orixás e Entidades</span></li>
+          <li><svg class="ico"><use href="#i-presente"/></svg><span><b>BÔNUS 03:</b> Como Precificar e Vender Suas Guias</span></li>
+          <li><svg class="ico"><use href="#i-presente"/></svg><span><b>BÔNUS 04:</b> Guia de Erros, Ajustes e Reparos</span></li>
+          <li><svg class="ico"><use href="#i-presente"/></svg><span><b>BÔNUS 05:</b> Pulseiras dos Orixás em Miçanga, 50 modelos<span class="novo">NOVO</span></span></li>
+        </ul>
+        <a href="#checkout" class="btn full ir-checkout">QUERO O PLANO COMPLETO!</a>
+        <div class="selos">
+          <span><svg class="ico"><use href="#i-cadeado"/></svg>Compra segura</span>
+          <span><svg class="ico"><use href="#i-escudo"/></svg>7 dias de garantia</span>
+          <span><svg class="ico"><use href="#i-raio"/></svg>Acesso imediato</span>
+        </div>
+      </div>
+
+      <!-- PLANO BÁSICO R$ 17,90 (link = constante CHECKOUT_BASICO) -->
+      <div class="plano basico">
+        <div class="plano-nome">Plano Básico</div>
+        <div class="plano-preco"><small>R$</small>17,90</div>
+        <p class="plano-obs">pagamento único · acesso imediato</p>
+        <ul class="inclui">
+          <li><span class="ckm">✓</span><span>100 projetos ilustrados: 48 de orixás, 39 de linhas e entidades e 13 de técnicas</span></li>
+          <li><span class="ckm">✓</span><span>200 páginas com materiais, quantidades, esquema das contas e as 8 etapas da montagem</span></li>
+          <li><span class="ckm">✓</span><span>Acesso pelo aplicativo e em PDF para imprimir</span></li>
+          <li><span class="ckm">✓</span><span>Acesso vitalício</span></li>
+        </ul>
+        <hr class="divisor">
+        <ul class="lista-nao">
+          <li><span class="x">✕</span><span>Sem os 5 bônus do Plano Completo</span></li>
+          <li><span class="x">✕</span><span>Sem as 50 Pulseiras dos Orixás</span></li>
+        </ul>
+        <a href="#checkout" class="btn full sec ir-checkout-basico">QUERO SÓ O BÁSICO</a>
       </div>
     </div>
   </div>
@@ -705,7 +756,7 @@
       </details>
       <details>
         <summary>Que material eu preciso comprar?</summary>
-        <p>O básico é fio de nylon, as contas nas cores do modelo, uma tesoura, um isqueiro para selar a ponta do fio e uma régua ou fita métrica. Cada projeto lista o que aquele modelo pede, com o tamanho e a quantidade de cada conta. O Bônus 01 traz uma lista de compras para começar.</p>
+        <p>O básico é fio de nylon, as contas nas cores do modelo, uma tesoura, um isqueiro para selar a ponta do fio e uma régua ou fita métrica. Cada projeto lista o que aquele modelo pede, com o tamanho e a quantidade de cada conta. No Plano Completo, o Bônus 01 traz uma lista de compras para começar.</p>
       </details>
       <details>
         <summary>Serve para Umbanda e para Candomblé?</summary>
@@ -740,8 +791,8 @@
   <div class="wrap estreito">
     <div class="orn" style="margin-top:0"><i></i><b></b><i></i></div>
     <h2>Suas próximas guias começam aqui!</h2>
-    <p class="sub" style="margin:0 auto">Tenha acesso aos 100 projetos ilustrados e 4 bônus para confeccionar suas guias com mais facilidade, cuidado e respeito à sua fé.</p>
-    <a href="#checkout" class="btn ir-checkout">QUERO ACESSAR TUDO!</a>
+    <p class="sub" style="margin:0 auto">Tenha acesso aos 100 projetos ilustrados e, no Plano Completo, aos 5 bônus para confeccionar suas guias com mais facilidade, cuidado e respeito à sua fé.</p>
+    <a href="#oferta" class="btn ir-oferta">QUERO ACESSAR TUDO!</a>
     <div class="selos">
       <span><svg class="ico"><use href="#i-cadeado"/></svg>Compra segura</span>
       <span><svg class="ico"><use href="#i-escudo"/></svg>7 dias de garantia</span>
