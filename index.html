@@ -38,8 +38,8 @@
   //    CHECKOUT        = Plano Completo R$ 27,90: 100 projetos + 5 bônus (checkout 6aded3e9…, que libera tudo no app).
   //    CHECKOUT_BASICO = Plano Básico R$ 17,90: só os 100 projetos (checkout próprio, libera só a apostila).
   //    Botões .ir-checkout leem CHECKOUT; botões .ir-checkout-basico leem CHECKOUT_BASICO.
-  window.CHECKOUT = 'https://pay.cakto.com.br/9uiwvaa';
-  window.CHECKOUT_BASICO = 'https://pay.cakto.com.br/cmt9pmp';
+  window.CHECKOUT = 'https://pay.wiapy.com/CmhRU89EEFx';
+  window.CHECKOUT_BASICO = 'https://pay.wiapy.com/ZxfIFs8C9drW';
 
   // 4. BACK REDIRECT: página para onde vai quem tenta sair. Vazio = desligado.
   //    Caminho relativo: funciona no localhost e publicado. Oferta de saída R$ 9,90.
@@ -106,7 +106,7 @@
     });
     // ESTE SELETOR ANDA JUNTO COM O GATEWAY. Ao trocar de gateway, trocar o domínio
     // aqui também, senão a saída dispara em cima de quem está indo pagar.
-    document.querySelectorAll('a[href*="pay.cakto.com.br"]').forEach(function (a) {
+    document.querySelectorAll('a[href*="pay.wiapy.com"]').forEach(function (a) {
       a.addEventListener('click', function () { window.__indoParaCheckout = true; });
     });
     // âncoras internas por scroll programático: não mexem no histórico, então
